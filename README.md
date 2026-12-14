@@ -22,6 +22,7 @@ Web (Laravel) dan mobile (Flutter) memakai REST API Express dan satu database Ma
 ├── openapi_sip_ukm.yaml        Dokumentasi OpenAPI 3.0
 ├── docs/
 │   ├── database/sip_ukm.sql    Dump database MySQL/MariaDB
+│   ├── laporan/                Laporan singkat (DOCX)
 │   └── postman/SIP-UKM.postman_collection.json
 └── README.md
 ```
