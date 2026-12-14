@@ -1,4 +1,5 @@
 import path from 'node:path';
+import { fileURLToPath } from 'node:url';
 import express from 'express';
 import cors from 'cors';
 import helmet from 'helmet';
@@ -37,8 +38,11 @@ app.get('/', (req, res) => {
   res.json({ success: true, message: 'SIP-UKM Express API aktif.' });
 });
 
+const folderIni = path.dirname(fileURLToPath(import.meta.url));
+const berkasOpenApi = path.resolve(folderIni, '..', '..', 'openapi_sip_ukm.yaml');
+
 app.get('/openapi.yaml', (req, res) => {
-  res.type('application/yaml').sendFile(path.resolve(process.cwd(), '..', 'openapi_sip_ukm.yaml'));
+  res.type('application/yaml').sendFile(berkasOpenApi);
 });
 
 app.get('/docs', (req, res) => {

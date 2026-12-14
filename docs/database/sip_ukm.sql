@@ -40,6 +40,9 @@ LOCK TABLES `cache` WRITE;
 /*!40000 ALTER TABLE `cache` DISABLE KEYS */;
 set autocommit=0;
 INSERT INTO `cache` VALUES
+('sip-ukm-cache-e8b5c6270e4406652e5757bbcb7d7e0a','i:1;',1797289204),
+('sip-ukm-cache-e8b5c6270e4406652e5757bbcb7d7e0a:timer','i:1797289204;',1797289204),
+('sip-ukm-cache-integrasi-api:token:166','s:172:\"eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJzdWIiOjE2Niwicm9sZSI6ImtlbWFoYXNpc3dhYW4iLCJpYXQiOjE3OTcyODkxNDksImV4cCI6MTc5NzMxNzk0OX0.HanLPkpJlgYO3p_3UPRJ-6CCGKcgnQL_xNeQCMQaHYg\";',1797292149),
 ('sip-ukm-cache-integrasi-api:token:tamu','s:172:\"eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJzdWIiOjE2Niwicm9sZSI6ImtlbWFoYXNpc3dhYW4iLCJpYXQiOjE3OTcyODg4MTUsImV4cCI6MTc5NzMxNzYxNX0.2nI0pc6nANtyjF6fRTZFIbxgtXkhZRTiwdhW1pv41q4\";',1797291816);
 /*!40000 ALTER TABLE `cache` ENABLE KEYS */;
 UNLOCK TABLES;
@@ -276,7 +279,7 @@ LOCK TABLES `kegiatan` WRITE;
 /*!40000 ALTER TABLE `kegiatan` DISABLE KEYS */;
 set autocommit=0;
 INSERT INTO `kegiatan` VALUES
-(38,88,'Pelatihan Dasar Pecinta Alam','Kegiatan pelatihan dasar untuk calon anggota.','2026-12-28 22:50:44','2026-12-29 04:50:44','Politeknik Negeri Banyuwangi',40,'mahasiswa_poliwangi','2026-12-14 22:50:44','2026-12-21 22:50:44','draf','2026-12-14 15:50:44','2026-12-14 15:50:44');
+(38,88,'Pelatihan Dasar Pecinta Alam','Kegiatan pelatihan dasar untuk calon anggota.','2026-12-28 22:50:44','2026-12-29 04:50:44','Politeknik Negeri Banyuwangi',40,'mahasiswa_poliwangi','2026-12-14 22:50:44','2026-12-21 22:50:44','dipublikasikan','2026-12-14 15:50:44','2026-12-14 15:50:44');
 /*!40000 ALTER TABLE `kegiatan` ENABLE KEYS */;
 UNLOCK TABLES;
 commit;
@@ -535,6 +538,8 @@ CREATE TABLE `sessions` (
 LOCK TABLES `sessions` WRITE;
 /*!40000 ALTER TABLE `sessions` DISABLE KEYS */;
 set autocommit=0;
+INSERT INTO `sessions` VALUES
+('OJarIMekWtFMvDF8ouMfEQR4vCKD9KQXxOPfIIoW',166,'127.0.0.1','curl/8.22.0','eyJfdG9rZW4iOiJVWUxaOE9sU2o1UFE4ZDVMYVVCZzFQOXBPRDQ1NmZaWXk4amJ2cmREIiwiX3ByZXZpb3VzIjp7InVybCI6Imh0dHA6XC9cLzEyNy4wLjAuMTo4MDAwXC9pbnRlZ3Jhc2lcL3VrbSIsInJvdXRlIjoiaW50ZWdyYXNpLnVrbSJ9LCJfZmxhc2giOnsib2xkIjpbXSwibmV3IjpbXX0sImxvZ2luX3dlYl81OWJhMzZhZGRjMmIyZjk0MDE1ODBmMDE0YzdmNThlYTRlMzA5ODlkIjoxNjYsInBhc3N3b3JkX2hhc2hfd2ViIjoiNTI4M2QxZDJjMjg0MjkwMWZlODFhYzM5NjU1MmJiZmM2YWI2NDBiZDBjYTM5OWVkMzg3MjAwOGQ0YmU5YTBlYiJ9',1797289220);
 /*!40000 ALTER TABLE `sessions` ENABLE KEYS */;
 UNLOCK TABLES;
 commit;
@@ -615,13 +620,13 @@ LOCK TABLES `ukm` WRITE;
 /*!40000 ALTER TABLE `ukm` DISABLE KEYS */;
 set autocommit=0;
 INSERT INTO `ukm` VALUES
-(84,'UKM Geniwangi',NULL,NULL,NULL,NULL,'Wadah bagi mahasiswa untuk menyalurkan dan mengembangkan bakat di bidang seni rupa, suara, musik, tari, teater, dan kebudayaan.',NULL,NULL,NULL,NULL,'nonaktif','ditutup',NULL,NULL,'2026-12-14 15:50:43','2026-12-14 15:50:43'),
+(84,'UKM Geniwangi',NULL,NULL,NULL,NULL,'Wadah bagi mahasiswa untuk menyalurkan dan mengembangkan bakat di bidang seni rupa, suara, musik, tari, teater, dan kebudayaan.',NULL,NULL,NULL,NULL,'aktif','dibuka','2026-12-15 06:00:08',NULL,'2026-12-14 15:50:43','2026-12-14 15:50:43'),
 (85,'UKM Ikatan Mahasiswa Muslim (IMAM)',NULL,NULL,NULL,NULL,'Unit kegiatan kerohanian Islam yang berfokus pada pembinaan karakter, dakwah, pendidikan keagamaan, serta keikutsertaan dalam ajang perlombaan Islami tingkat nasional.',NULL,NULL,NULL,NULL,'nonaktif','ditutup',NULL,NULL,'2026-12-14 15:50:43','2026-12-14 15:50:43'),
-(86,'UKM Kewirausahaan',NULL,NULL,NULL,NULL,'Fokus pada pengembangan jiwa bisnis, pelatihan kewirausahaan, dan inkubasi rintisan usaha bagi mahasiswa.',NULL,NULL,NULL,NULL,'nonaktif','ditutup',NULL,NULL,'2026-12-14 15:50:43','2026-12-14 15:50:43'),
+(86,'UKM Kewirausahaan',NULL,NULL,NULL,NULL,'Fokus pada pengembangan jiwa bisnis, pelatihan kewirausahaan, dan inkubasi rintisan usaha bagi mahasiswa.',NULL,NULL,NULL,NULL,'aktif','dibuka','2026-12-15 06:00:08',NULL,'2026-12-14 15:50:43','2026-12-14 15:50:43'),
 (87,'UKM Korps Sukarela (KSR)',NULL,NULL,NULL,NULL,'Unit yang bergerak di bidang kemanusiaan, kesehatan, penanganan medis darurat, serta pelayanan sosial (bekerjasama dengan Palang Merah Indonesia).',NULL,NULL,NULL,NULL,'nonaktif','ditutup',NULL,NULL,'2026-12-14 15:50:43','2026-12-14 15:50:43'),
-(88,'UKM Mahasiswa Penggiat Alam (Mapala)',NULL,NULL,NULL,NULL,'Wadah bagi mahasiswa pecinta alam yang aktif dalam kegiatan petualangan alam bebas, konservasi lingkungan, mitigasi bencana, dan penjelajahan.',NULL,NULL,NULL,NULL,'nonaktif','ditutup',NULL,NULL,'2026-12-14 15:50:43','2026-12-14 15:50:43'),
+(88,'UKM Mahasiswa Penggiat Alam (Mapala)',NULL,NULL,NULL,NULL,'Wadah bagi mahasiswa pecinta alam yang aktif dalam kegiatan petualangan alam bebas, konservasi lingkungan, mitigasi bencana, dan penjelajahan.',NULL,NULL,NULL,NULL,'aktif','ditutup',NULL,NULL,'2026-12-14 15:50:43','2026-12-14 15:50:43'),
 (89,'UKM Riset dan Pengabdian Berdampak (RPB)',NULL,NULL,NULL,NULL,'Fokus pada kegiatan penelitian ilmiah, inovasi teknologi, penulisan karya tulis, serta program pengabdian kepada masyarakat.',NULL,NULL,NULL,NULL,'nonaktif','ditutup',NULL,NULL,'2026-12-14 15:50:43','2026-12-14 15:50:43'),
-(90,'UKM Olahraga',NULL,NULL,NULL,NULL,'Menjadi wadah pembinaan dan penyaluran minat bakat di berbagai cabang olahraga (seperti sepak bola, bulu tangkis, bola voli, basket, pencak silat/taekwondo, dll.).',NULL,NULL,NULL,NULL,'nonaktif','ditutup',NULL,NULL,'2026-12-14 15:50:43','2026-12-14 15:50:43'),
+(90,'UKM Olahraga',NULL,NULL,NULL,NULL,'Menjadi wadah pembinaan dan penyaluran minat bakat di berbagai cabang olahraga (seperti sepak bola, bulu tangkis, bola voli, basket, pencak silat/taekwondo, dll.).',NULL,NULL,NULL,NULL,'aktif','ditutup',NULL,NULL,'2026-12-14 15:50:43','2026-12-14 15:50:43'),
 (91,'UKM Racana Prabu Tawang Alun – Sritanjung',NULL,NULL,NULL,NULL,'Gugus depan gerakan Pramuka di lingkungan kampus Poliwangi untuk putra dan putri.',NULL,NULL,NULL,NULL,'nonaktif','ditutup',NULL,NULL,'2026-12-14 15:50:43','2026-12-14 15:50:43'),
 (92,'UKM Resimen Mahasiswa (Menwa)',NULL,NULL,NULL,NULL,'Satuan kegiatan mahasiswa yang berfokus pada bela negara, kedisiplinan, keamanan kampus, serta wawasan kebangsaan.',NULL,NULL,NULL,NULL,'nonaktif','ditutup',NULL,NULL,'2026-12-14 15:50:43','2026-12-14 15:50:43'),
 (93,'UKM LENTERA (Language, Ethnicity, Nusantara, and Transnational Awareness)',NULL,NULL,NULL,NULL,'Fokus pada pengembangan kapasitas bahasa asing, apresiasi budaya nusantara, serta wawasan internasional.',NULL,NULL,NULL,NULL,'nonaktif','ditutup',NULL,NULL,'2026-12-14 15:50:43','2026-12-14 15:50:43');
@@ -700,4 +705,4 @@ commit;
 /*!40101 SET COLLATION_CONNECTION=@OLD_COLLATION_CONNECTION */;
 /*M!100616 SET NOTE_VERBOSITY=@OLD_NOTE_VERBOSITY */;
 
--- Dump completed on 2026-12-15  5:54:01
+-- Dump completed on 2026-12-15  6:00:32
