@@ -1,0 +1,40 @@
+# Rahasia
+.env
+.env.*
+!.env.example
+
+# Dependensi
+node_modules/
+vendor/
+
+# Build dan cache
+build/
+.dart_tool/
+public/build/
+bootstrap/cache/*.php
+*.log
+
+# Runtime Laravel (folder tetap ada lewat .gitkeep)
+web/storage/logs/*
+!web/storage/logs/.gitkeep
+web/storage/framework/views/*
+!web/storage/framework/views/.gitkeep
+web/storage/framework/sessions/*
+!web/storage/framework/sessions/.gitkeep
+web/storage/framework/cache/data/*
+!web/storage/framework/cache/data/.gitkeep
+web/storage/app/private/livewire-tmp/*
+!web/storage/app/private/livewire-tmp/.gitkeep
+web/storage/app/public/foto-profil/*
+!web/storage/app/public/foto-profil/.gitkeep
+
+# Alat lokal
+.freebuff/
+.cloud-attachments/
+.agents/
+.phpunit.cache/
+*.sqlite
+
+# OS
+.DS_Store
+Thumbs.db

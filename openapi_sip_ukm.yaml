@@ -1,0 +1,701 @@
+openapi: 3.0.3
+info:
+  title: SIP-UKM Express REST API
+  version: 1.0.0
+  description: |
+    Dokumentasi kontrak REST API SIP-UKM (Sistem Informasi Pengelolaan Unit Kegiatan Mahasiswa)
+    yang menghubungkan Web Client (Laravel) dan Mobile Client (Flutter) ke basis data MySQL/MariaDB terpusat.
+    Seluruh respons menggunakan pembungkus JSON standar (`success`, `message`, `data`).
+servers:
+  - url: http://localhost:3000/api
+    description: Server Lokal (Windows / Web Chrome)
+  - url: http://10.0.2.2:3000/api
+    description: Server Lokal via Android Emulator
+
+tags:
+  - name: System
+    description: Pemeriksaan kesehatan layanan API dan koneksi database
+  - name: Auth
+    description: Autentikasi pengguna dan manajemen sesi berbasis JWT
+  - name: UKM
+    description: Informasi UKM aktif, struktur divisi, dan kegiatan UKM
+  - name: Kegiatan
+    description: Informasi kegiatan UKM yang dipublikasikan
+  - name: Pendaftaran Anggota
+    description: Pengajuan dan riwayat keanggotaan UKM (khusus role mahasiswa)
+  - name: Registrasi Kegiatan
+    description: Pendaftaran kegiatan UKM dan penerbitan tiket elektronik (khusus role mahasiswa)
+  - name: Tiket
+    description: Daftar dan detail tiket kegiatan milik mahasiswa
+  - name: Profil
+    description: Pengelolaan profil pengguna terautentikasi
+
+components:
+  securitySchemes:
+    BearerAuth:
+      type: http
+      scheme: bearer
+      bearerFormat: JWT
+      description: Masukkan token JWT yang diperoleh dari endpoint POST /auth/login
+  schemas:
+    StandardSuccess:
+      type: object
+      properties:
+        success:
+          type: boolean
+          example: true
+        message:
+          type: string
+          example: Berhasil
+        data:
+          nullable: true
+    StandardError:
+      type: object
+      properties:
+        success:
+          type: boolean
+          example: false
+        message:
+          type: string
+          example: Terjadi kesalahan pada permintaan.
+    User:
+      type: object
+      properties:
+        id:
+          type: integer
+          example: 5
+        name:
+          type: string
+          example: Muhammad Hasbiallah Habibi
+        email:
+          type: string
+          format: email
+          example: hasbi@student.poliwangi.ac.id
+        nim:
+          type: string
+          nullable: true
+          example: "362558302135"
+        role:
+          type: string
+          enum: [mahasiswa, pengurus_ukm, kemahasiswaan]
+          example: mahasiswa
+        ukm_id:
+          type: integer
+          nullable: true
+          example: null
+        divisi_ukm_id:
+          type: integer
+          nullable: true
+          example: null
+        jabatan_ukm:
+          type: string
+          nullable: true
+          example: null
+        akun_aktif:
+          type: integer
+          example: 1
+        foto_profil:
+          type: string
+          nullable: true
+          example: null
+        wajib_ganti_password:
+          type: integer
+          example: 0
+    Ukm:
+      type: object
+      properties:
+        id:
+          type: integer
+          example: 1
+        nama:
+          type: string
+          example: UKM Robotika
+        logo:
+          type: string
+          nullable: true
+        sk_nomor:
+          type: string
+          nullable: true
+        sk_tanggal:
+          type: string
+          format: date
+          nullable: true
+        deskripsi:
+          type: string
+          nullable: true
+        visi:
+          type: string
+          nullable: true
+        misi:
+          type: string
+          nullable: true
+        email_kontak:
+          type: string
+          nullable: true
+        nomor_kontak:
+          type: string
+          nullable: true
+        status:
+          type: string
+          example: aktif
+        status_pendaftaran_anggota:
+          type: string
+          enum: [dibuka, ditutup]
+          example: dibuka
+        pendaftaran_anggota_dibuka_pada:
+          type: string
+          format: date-time
+          nullable: true
+        pendaftaran_anggota_ditutup_pada:
+          type: string
+          format: date-time
+          nullable: true
+    UkmInput:
+      type: object
+      required: [nama, deskripsi]
+      properties:
+        nama:
+          type: string
+          maxLength: 150
+          example: UKM Robotika
+        deskripsi:
+          type: string
+          example: Wadah pengembangan minat robotika mahasiswa.
+        visi:
+          type: string
+          nullable: true
+        misi:
+          type: string
+          nullable: true
+        email_kontak:
+          type: string
+          format: email
+          nullable: true
+        nomor_kontak:
+          type: string
+          maxLength: 30
+          nullable: true
+        status:
+          type: string
+          enum: [aktif, nonaktif]
+          default: nonaktif
+        status_pendaftaran_anggota:
+          type: string
+          enum: [dibuka, ditutup]
+          default: ditutup
+    DivisiUkm:
+      type: object
+      properties:
+        id:
+          type: integer
+          example: 1
+        ukm_id:
+          type: integer
+          example: 1
+        nama:
+          type: string
+          example: Divisi Pemrograman
+    Kegiatan:
+      type: object
+      properties:
+        id:
+          type: integer
+          example: 10
+        ukm_id:
+          type: integer
+          example: 1
+        nama_ukm:
+          type: string
+          example: UKM Robotika
+        nama:
+          type: string
+          example: Workshop Dasar Mikrokontroler
+        deskripsi:
+          type: string
+          nullable: true
+        mulai_pada:
+          type: string
+          format: date-time
+        selesai_pada:
+          type: string
+          format: date-time
+        lokasi:
+          type: string
+          example: Aula Gedung B Poliwangi
+        kapasitas:
+          type: integer
+          example: 50
+        audiens:
+          type: string
+          example: mahasiswa_poliwangi
+        pendaftaran_dibuka_pada:
+          type: string
+          format: date-time
+          nullable: true
+        pendaftaran_ditutup_pada:
+          type: string
+          format: date-time
+          nullable: true
+        status:
+          type: string
+          example: dipublikasikan
+
+paths:
+  /health:
+    get:
+      tags: [System]
+      summary: Cek status API dan koneksi MariaDB/MySQL
+      responses:
+        '200':
+          description: API dan database terhubung
+          content:
+            application/json:
+              schema:
+                allOf:
+                  - $ref: '#/components/schemas/StandardSuccess'
+                  - type: object
+                    properties:
+                      data:
+                        type: object
+                        properties:
+                          database_name:
+                            type: string
+                            example: sip_ukm
+                          version:
+                            type: string
+                            example: 11.4.0-MariaDB
+
+  /auth/login:
+    post:
+      tags: [Auth]
+      summary: Login pengguna dan penerbitan JWT
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required: [email, password]
+              properties:
+                email:
+                  type: string
+                  format: email
+                  example: mahasiswa@poliwangi.ac.id
+                password:
+                  type: string
+                  format: password
+                  example: password123
+      responses:
+        '200':
+          description: Login berhasil
+          content:
+            application/json:
+              schema:
+                allOf:
+                  - $ref: '#/components/schemas/StandardSuccess'
+                  - type: object
+                    properties:
+                      data:
+                        type: object
+                        properties:
+                          token:
+                            type: string
+                          token_type:
+                            type: string
+                            example: Bearer
+                          expires_in:
+                            type: string
+                            example: 8h
+                          user:
+                            $ref: '#/components/schemas/User'
+        '400':
+          description: Email atau password kosong
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/StandardError'
+        '401':
+          description: Email atau password salah
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/StandardError'
+        '403':
+          description: Akun dinonaktifkan
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/StandardError'
+
+  /auth/me:
+    get:
+      tags: [Auth]
+      summary: Ambil profil pengguna dari token JWT aktif
+      security:
+        - BearerAuth: []
+      responses:
+        '200':
+          description: Profil pengguna berhasil diambil
+        '401':
+          description: Token Bearer tidak ditemukan, tidak valid, atau kedaluwarsa
+
+  /auth/logout:
+    post:
+      tags: [Auth]
+      summary: Logout sisi klien (stateless JWT)
+      security:
+        - BearerAuth: []
+      responses:
+        '200':
+          description: Logout berhasil
+        '401':
+          description: Token Bearer tidak valid
+
+  /ukm:
+    get:
+      tags: [UKM]
+      summary: Ambil daftar seluruh UKM aktif
+      responses:
+        '200':
+          description: Daftar UKM berhasil diambil
+          content:
+            application/json:
+              schema:
+                allOf:
+                  - $ref: '#/components/schemas/StandardSuccess'
+                  - type: object
+                    properties:
+                      data:
+                        type: array
+                        items:
+                          $ref: '#/components/schemas/Ukm'
+    post:
+      tags: [UKM]
+      summary: Tambah UKM baru (khusus role kemahasiswaan)
+      security:
+        - BearerAuth: []
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/UkmInput'
+      responses:
+        '201':
+          description: UKM berhasil ditambahkan
+        '401':
+          description: Token Bearer tidak valid
+        '403':
+          description: Role bukan kemahasiswaan
+        '422':
+          description: Data tidak valid
+
+  /ukm/{id}:
+    get:
+      tags: [UKM]
+      summary: Ambil detail UKM aktif berdasarkan ID
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema:
+            type: integer
+      responses:
+        '200':
+          description: Detail UKM berhasil diambil
+        '404':
+          description: UKM tidak ditemukan
+    put:
+      tags: [UKM]
+      summary: Perbarui data UKM (khusus role kemahasiswaan)
+      security:
+        - BearerAuth: []
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema:
+            type: integer
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/UkmInput'
+      responses:
+        '200':
+          description: UKM berhasil diperbarui
+        '401':
+          description: Token Bearer tidak valid
+        '403':
+          description: Role bukan kemahasiswaan
+        '404':
+          description: UKM tidak ditemukan
+        '422':
+          description: Data tidak valid
+    delete:
+      tags: [UKM]
+      summary: Hapus UKM (khusus role kemahasiswaan)
+      security:
+        - BearerAuth: []
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema:
+            type: integer
+      responses:
+        '200':
+          description: UKM berhasil dihapus
+        '401':
+          description: Token Bearer tidak valid
+        '403':
+          description: Role bukan kemahasiswaan
+        '404':
+          description: UKM tidak ditemukan
+        '409':
+          description: UKM masih memiliki data terkait
+
+  /ukm/{id}/divisi:
+    get:
+      tags: [UKM]
+      summary: Ambil daftar divisi pada UKM tertentu
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema:
+            type: integer
+      responses:
+        '200':
+          description: Daftar divisi berhasil diambil
+        '404':
+          description: UKM tidak ditemukan
+
+  /ukm/{id}/kegiatan:
+    get:
+      tags: [UKM]
+      summary: Ambil daftar kegiatan yang dipublikasikan oleh UKM tertentu
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema:
+            type: integer
+      responses:
+        '200':
+          description: Kegiatan UKM berhasil diambil
+
+  /kegiatan:
+    get:
+      tags: [Kegiatan]
+      summary: Ambil daftar seluruh kegiatan yang dipublikasikan
+      parameters:
+        - name: ukm_id
+          in: query
+          required: false
+          schema:
+            type: integer
+          description: Filter kegiatan berdasarkan ID UKM
+        - name: search
+          in: query
+          required: false
+          schema:
+            type: string
+          description: Pencarian berdasarkan nama kegiatan
+      responses:
+        '200':
+          description: Daftar kegiatan berhasil diambil
+          content:
+            application/json:
+              schema:
+                allOf:
+                  - $ref: '#/components/schemas/StandardSuccess'
+                  - type: object
+                    properties:
+                      data:
+                        type: array
+                        items:
+                          $ref: '#/components/schemas/Kegiatan'
+
+  /kegiatan/{id}:
+    get:
+      tags: [Kegiatan]
+      summary: Ambil detail kegiatan berdasarkan ID
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema:
+            type: integer
+      responses:
+        '200':
+          description: Detail kegiatan berhasil diambil
+        '404':
+          description: Kegiatan tidak ditemukan
+
+  /pendaftaran-anggota:
+    post:
+      tags: [Pendaftaran Anggota]
+      summary: Ajukan pendaftaran keanggotaan UKM (khusus mahasiswa murni)
+      security:
+        - BearerAuth: []
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required: [ukm_id, jawaban_formulir]
+              properties:
+                ukm_id:
+                  type: integer
+                  example: 1
+                jawaban_formulir:
+                  type: object
+                  example:
+                    alasan: "Ingin mengembangkan minat dan bakat di bidang robotika."
+      responses:
+        '201':
+          description: Pengajuan anggota berhasil dikirim
+        '401':
+          description: Token Bearer tidak valid
+        '403':
+          description: Ditolak jika role bukan mahasiswa atau memiliki jabatan_ukm
+        '404':
+          description: UKM tidak ditemukan atau tidak aktif
+        '409':
+          description: Sudah memiliki pengajuan aktif atau sudah menjadi anggota
+        '422':
+          description: Pendaftaran anggota UKM sedang ditutup
+
+  /pendaftaran-anggota/saya:
+    get:
+      tags: [Pendaftaran Anggota]
+      summary: Ambil riwayat pengajuan anggota milik mahasiswa yang login
+      security:
+        - BearerAuth: []
+      responses:
+        '200':
+          description: Riwayat pengajuan berhasil diambil
+        '403':
+          description: Akses ditolak (bukan mahasiswa)
+
+  /pendaftaran-anggota/{id}:
+    get:
+      tags: [Pendaftaran Anggota]
+      summary: Ambil detail pengajuan anggota milik sendiri
+      security:
+        - BearerAuth: []
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema:
+            type: integer
+      responses:
+        '200':
+          description: Detail pengajuan berhasil diambil
+        '404':
+          description: Pengajuan tidak ditemukan
+
+  /registrasi-kegiatan:
+    post:
+      tags: [Registrasi Kegiatan]
+      summary: Daftar kegiatan UKM dan terbitkan tiket otomatis (khusus mahasiswa)
+      security:
+        - BearerAuth: []
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required: [kegiatan_id]
+              properties:
+                kegiatan_id:
+                  type: integer
+                  example: 10
+      responses:
+        '201':
+          description: Pendaftaran kegiatan berhasil dan tiket diterbitkan
+        '401':
+          description: Token Bearer tidak valid
+        '403':
+          description: Akses ditolak (bukan mahasiswa)
+        '404':
+          description: Kegiatan tidak ditemukan
+        '409':
+          description: Mahasiswa sudah terdaftar pada kegiatan ini
+        '422':
+          description: Kuota penuh, pendaftaran belum buka/sudah tutup, atau audiens tidak sesuai
+
+  /registrasi-kegiatan/saya:
+    get:
+      tags: [Registrasi Kegiatan]
+      summary: Ambil riwayat registrasi kegiatan milik mahasiswa yang login
+      security:
+        - BearerAuth: []
+      responses:
+        '200':
+          description: Riwayat registrasi berhasil diambil
+
+  /tiket:
+    get:
+      tags: [Tiket]
+      summary: Ambil daftar tiket kegiatan milik mahasiswa yang login
+      security:
+        - BearerAuth: []
+      responses:
+        '200':
+          description: Daftar tiket berhasil diambil
+
+  /tiket/{kode}:
+    get:
+      tags: [Tiket]
+      summary: Ambil detail tiket berdasarkan kode tiket (format SIP-XXXXXXXXXXXXXXXX)
+      security:
+        - BearerAuth: []
+      parameters:
+        - name: kode
+          in: path
+          required: true
+          schema:
+            type: string
+            example: SIP-A1B2C3D4E5F60718
+      responses:
+        '200':
+          description: Detail tiket berhasil diambil
+        '404':
+          description: Tiket tidak ditemukan
+
+  /profil:
+    get:
+      tags: [Profil]
+      summary: Ambil data profil lengkap pengguna yang login
+      security:
+        - BearerAuth: []
+      responses:
+        '200':
+          description: Profil berhasil diambil
+    put:
+      tags: [Profil]
+      summary: Perbarui nama profil pengguna yang login
+      security:
+        - BearerAuth: []
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required: [name]
+              properties:
+                name:
+                  type: string
+                  example: Muhammad Hasbiallah Habibi
+      responses:
+        '200':
+          description: Profil berhasil diperbarui
+        '400':
+          description: Nama kosong atau melebihi 255 karakter

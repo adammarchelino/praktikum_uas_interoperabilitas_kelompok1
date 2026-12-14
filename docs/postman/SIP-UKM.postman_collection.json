@@ -1,0 +1,522 @@
+{
+  "info": {
+    "name": "SIP-UKM Interoperabilitas",
+    "description": "Koleksi pengujian REST API SIP-UKM (Express). Jalankan folder Auth dulu agar token tersimpan.",
+    "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json"
+  },
+  "variable": [
+    { "key": "base_url", "value": "http://127.0.0.1:3000/api" },
+    { "key": "email_kemahasiswaan", "value": "kemahasiswaan@example.test" },
+    { "key": "password_kemahasiswaan", "value": "password" },
+    { "key": "email_mahasiswa", "value": "mahasiswa@example.test" },
+    { "key": "password_mahasiswa", "value": "password" },
+    { "key": "token_kemahasiswaan", "value": "" },
+    { "key": "token_mahasiswa", "value": "" },
+    { "key": "ukm_id", "value": "" },
+    { "key": "kegiatan_id", "value": "" }
+  ],
+  "item": [
+    {
+      "name": "System",
+      "item": [
+        {
+          "name": "Health check",
+          "request": { "method": "GET", "url": "{{base_url}}/health" },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('HTTP 200', () => pm.response.to.have.status(200));",
+                  "pm.test('database terhubung', () => pm.expect(pm.response.json().success).to.eql(true));"
+                ]
+              }
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "name": "Auth",
+      "item": [
+        {
+          "name": "Login kemahasiswaan",
+          "request": {
+            "method": "POST",
+            "header": [{ "key": "Content-Type", "value": "application/json" }],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"email\": \"{{email_kemahasiswaan}}\",\n  \"password\": \"{{password_kemahasiswaan}}\"\n}"
+            },
+            "url": "{{base_url}}/auth/login"
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('HTTP 200', () => pm.response.to.have.status(200));",
+                  "pm.collectionVariables.set('token_kemahasiswaan', pm.response.json().data.token);"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Login mahasiswa",
+          "request": {
+            "method": "POST",
+            "header": [{ "key": "Content-Type", "value": "application/json" }],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"email\": \"{{email_mahasiswa}}\",\n  \"password\": \"{{password_mahasiswa}}\"\n}"
+            },
+            "url": "{{base_url}}/auth/login"
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('HTTP 200', () => pm.response.to.have.status(200));",
+                  "pm.collectionVariables.set('token_mahasiswa', pm.response.json().data.token);"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Profil dari token (auth/me)",
+          "request": {
+            "method": "GET",
+            "header": [{ "key": "Authorization", "value": "Bearer {{token_kemahasiswaan}}" }],
+            "url": "{{base_url}}/auth/me"
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('HTTP 200', () => pm.response.to.have.status(200));",
+                  "pm.test('role kemahasiswaan', () => pm.expect(pm.response.json().data.user.role).to.eql('kemahasiswaan'));"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Login password salah (401)",
+          "request": {
+            "method": "POST",
+            "header": [{ "key": "Content-Type", "value": "application/json" }],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"email\": \"{{email_mahasiswa}}\",\n  \"password\": \"salah\"\n}"
+            },
+            "url": "{{base_url}}/auth/login"
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": ["pm.test('HTTP 401', () => pm.response.to.have.status(401));"]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Token palsu (401)",
+          "request": {
+            "method": "GET",
+            "header": [{ "key": "Authorization", "value": "Bearer token-palsu-uji" }],
+            "url": "{{base_url}}/auth/me"
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": ["pm.test('HTTP 401', () => pm.response.to.have.status(401));"]
+              }
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "name": "UKM",
+      "item": [
+        {
+          "name": "Daftar UKM (publik)",
+          "request": { "method": "GET", "url": "{{base_url}}/ukm" },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('HTTP 200', () => pm.response.to.have.status(200));",
+                  "const data = pm.response.json().data;",
+                  "if (data.length) pm.collectionVariables.set('ukm_id', data[0].id);"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Tambah UKM (kemahasiswaan, 201)",
+          "request": {
+            "method": "POST",
+            "header": [
+              { "key": "Content-Type", "value": "application/json" },
+              { "key": "Authorization", "value": "Bearer {{token_kemahasiswaan}}" }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"nama\": \"UKM Uji Postman\",\n  \"deskripsi\": \"Dibuat lewat Postman untuk uji interoperabilitas.\",\n  \"visi\": \"Visi uji\",\n  \"misi\": \"Misi uji\",\n  \"email_kontak\": \"uji@example.test\",\n  \"nomor_kontak\": \"08123456789\",\n  \"status\": \"aktif\",\n  \"status_pendaftaran_anggota\": \"dibuka\"\n}"
+            },
+            "url": "{{base_url}}/ukm"
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('HTTP 201', () => pm.response.to.have.status(201));",
+                  "pm.collectionVariables.set('ukm_id', pm.response.json().data.id);"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Tambah UKM tanpa token (401)",
+          "request": {
+            "method": "POST",
+            "header": [{ "key": "Content-Type", "value": "application/json" }],
+            "body": { "mode": "raw", "raw": "{\n  \"nama\": \"X\",\n  \"deskripsi\": \"Y\"\n}" },
+            "url": "{{base_url}}/ukm"
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": ["pm.test('HTTP 401', () => pm.response.to.have.status(401));"]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Tambah UKM role mahasiswa (403)",
+          "request": {
+            "method": "POST",
+            "header": [
+              { "key": "Content-Type", "value": "application/json" },
+              { "key": "Authorization", "value": "Bearer {{token_mahasiswa}}" }
+            ],
+            "body": { "mode": "raw", "raw": "{\n  \"nama\": \"X\",\n  \"deskripsi\": \"Y\"\n}" },
+            "url": "{{base_url}}/ukm"
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": ["pm.test('HTTP 403', () => pm.response.to.have.status(403));"]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Tambah UKM tanpa deskripsi (422)",
+          "request": {
+            "method": "POST",
+            "header": [
+              { "key": "Content-Type", "value": "application/json" },
+              { "key": "Authorization", "value": "Bearer {{token_kemahasiswaan}}" }
+            ],
+            "body": { "mode": "raw", "raw": "{\n  \"nama\": \"Tanpa Deskripsi\"\n}" },
+            "url": "{{base_url}}/ukm"
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": ["pm.test('HTTP 422', () => pm.response.to.have.status(422));"]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Detail UKM",
+          "request": { "method": "GET", "url": "{{base_url}}/ukm/{{ukm_id}}" },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": ["pm.test('HTTP 200', () => pm.response.to.have.status(200));"]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Ubah UKM (kemahasiswaan, 200)",
+          "request": {
+            "method": "PUT",
+            "header": [
+              { "key": "Content-Type", "value": "application/json" },
+              { "key": "Authorization", "value": "Bearer {{token_kemahasiswaan}}" }
+            ],
+            "body": { "mode": "raw", "raw": "{\n  \"deskripsi\": \"Deskripsi diubah lewat Postman.\"\n}" },
+            "url": "{{base_url}}/ukm/{{ukm_id}}"
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": ["pm.test('HTTP 200', () => pm.response.to.have.status(200));"]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Divisi UKM",
+          "request": { "method": "GET", "url": "{{base_url}}/ukm/{{ukm_id}}/divisi" },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": ["pm.test('HTTP 200', () => pm.response.to.have.status(200));"]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Kegiatan UKM",
+          "request": { "method": "GET", "url": "{{base_url}}/ukm/{{ukm_id}}/kegiatan" },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": ["pm.test('HTTP 200', () => pm.response.to.have.status(200));"]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Hapus UKM (kemahasiswaan, 200)",
+          "request": {
+            "method": "DELETE",
+            "header": [{ "key": "Authorization", "value": "Bearer {{token_kemahasiswaan}}" }],
+            "url": "{{base_url}}/ukm/{{ukm_id}}"
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": ["pm.test('HTTP 200', () => pm.response.to.have.status(200));"]
+              }
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "name": "Kegiatan",
+      "item": [
+        {
+          "name": "Daftar kegiatan",
+          "request": { "method": "GET", "url": "{{base_url}}/kegiatan" },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('HTTP 200', () => pm.response.to.have.status(200));",
+                  "const data = pm.response.json().data;",
+                  "if (data.length) pm.collectionVariables.set('kegiatan_id', data[0].id);"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Detail kegiatan",
+          "request": { "method": "GET", "url": "{{base_url}}/kegiatan/{{kegiatan_id}}" },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": ["pm.test('HTTP 200', () => pm.response.to.have.status(200));"]
+              }
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "name": "Pendaftaran Anggota (mahasiswa)",
+      "item": [
+        {
+          "name": "Ajukan keanggotaan",
+          "request": {
+            "method": "POST",
+            "header": [
+              { "key": "Content-Type", "value": "application/json" },
+              { "key": "Authorization", "value": "Bearer {{token_mahasiswa}}" }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"ukm_id\": {{ukm_id}},\n  \"jawaban_formulir\": { \"alasan\": \"Ingin mengembangkan minat.\" }\n}"
+            },
+            "url": "{{base_url}}/pendaftaran-anggota"
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": ["pm.test('HTTP 201', () => pm.response.to.have.status(201));"]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Riwayat pengajuan saya",
+          "request": {
+            "method": "GET",
+            "header": [{ "key": "Authorization", "value": "Bearer {{token_mahasiswa}}" }],
+            "url": "{{base_url}}/pendaftaran-anggota/saya"
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": ["pm.test('HTTP 200', () => pm.response.to.have.status(200));"]
+              }
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "name": "Registrasi Kegiatan dan Tiket (mahasiswa)",
+      "item": [
+        {
+          "name": "Daftar kegiatan dan terbitkan tiket",
+          "request": {
+            "method": "POST",
+            "header": [
+              { "key": "Content-Type", "value": "application/json" },
+              { "key": "Authorization", "value": "Bearer {{token_mahasiswa}}" }
+            ],
+            "body": { "mode": "raw", "raw": "{\n  \"kegiatan_id\": {{kegiatan_id}}\n}" },
+            "url": "{{base_url}}/registrasi-kegiatan"
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": ["pm.test('HTTP 201 atau 409', () => pm.expect([201, 409]).to.include(pm.response.code));"]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Riwayat registrasi saya",
+          "request": {
+            "method": "GET",
+            "header": [{ "key": "Authorization", "value": "Bearer {{token_mahasiswa}}" }],
+            "url": "{{base_url}}/registrasi-kegiatan/saya"
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": ["pm.test('HTTP 200', () => pm.response.to.have.status(200));"]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Daftar tiket saya",
+          "request": {
+            "method": "GET",
+            "header": [{ "key": "Authorization", "value": "Bearer {{token_mahasiswa}}" }],
+            "url": "{{base_url}}/tiket"
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": ["pm.test('HTTP 200', () => pm.response.to.have.status(200));"]
+              }
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "name": "Profil",
+      "item": [
+        {
+          "name": "Lihat profil",
+          "request": {
+            "method": "GET",
+            "header": [{ "key": "Authorization", "value": "Bearer {{token_mahasiswa}}" }],
+            "url": "{{base_url}}/profil"
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": ["pm.test('HTTP 200', () => pm.response.to.have.status(200));"]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Ubah nama profil",
+          "request": {
+            "method": "PUT",
+            "header": [
+              { "key": "Content-Type", "value": "application/json" },
+              { "key": "Authorization", "value": "Bearer {{token_mahasiswa}}" }
+            ],
+            "body": { "mode": "raw", "raw": "{\n  \"name\": \"Test User\"\n}" },
+            "url": "{{base_url}}/profil"
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": ["pm.test('HTTP 200', () => pm.response.to.have.status(200));"]
+              }
+            }
+          ]
+        }
+      ]
+    }
+  ]
+}
